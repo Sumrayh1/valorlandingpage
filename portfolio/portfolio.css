@@ -412,6 +412,7 @@ button { font: inherit; color: inherit; }
     }
     .location { display: none; }
     .scroll-masthead { width: auto; }
+    .hero-backdrop img { object-position: center top; }
     .hero-content { width: 100%; gap: 17px; padding-inline: 15px; }
     .hero h1 {
         gap: 5px;
@@ -482,6 +483,7 @@ button { font: inherit; color: inherit; }
         overflow: hidden;
     }
     .goal-toggle {
+        appearance: none;
         display: block;
         min-height: 44px;
         padding: 0;
