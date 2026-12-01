@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Valor | Websites for the Design Build Industry</title>
     <meta name="description" content="Websites for the design build industry. Explore selected work by Valor.">
-    <link rel="preload" href="assets/magiora.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="portfolio.css">
     <script src="portfolio.js" defer></script>
 </head>
@@ -15,10 +13,10 @@
         <section class="hero" aria-labelledby="hero-title">
             <picture class="hero-backdrop">
                 <source media="(max-width: 767px)" srcset="assets/mobile-hero.webp" width="1770" height="3747">
-                <img src="https://framerusercontent.com/images/tgyRgKcU7l0SMop8dLHrXKZDys.webp?width=3795&amp;height=2059" alt="" width="3795" height="2059" fetchpriority="high">
+                <img src="assets/desktop-hero.jpg" srcset="assets/desktop-hero-1920.webp 1920w, assets/desktop-hero.jpg 3795w" sizes="(max-aspect-ratio: 3795/2059) 185vh, 100vw" alt="" width="3795" height="2059" fetchpriority="high">
             </picture>
             <header class="masthead">
-                <img class="wordmark" src="https://framerusercontent.com/images/79vkJpUfRKGOvPQJTgx6JLxNDA.png?width=325&amp;height=135" alt="Valor" width="325" height="135">
+                <img class="wordmark" src="assets/valor-wordmark.png" alt="Valor" width="325" height="135">
                 <p class="location">Based in Toronto, CA</p>
                 <a class="cta cta-dark" href="https://cal.com/sumray-ha/discover" target="_blank" rel="noopener">
                     Book a Call <span class="icon icon-arrow" aria-hidden="true"></span>
@@ -52,7 +50,7 @@
 
             <div class="project-grid">
                 <article class="project-card" data-preview="assets/irina-hover.webm">
-                    <img class="project-cover" src="Irina Project - interior design &amp; decorator/cover.webp" alt="Irina Markovskaia website cover" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="Irina Project - interior design &amp; decorator/cover.webp" srcset="assets/irina-cover-1200.webp 1200w, Irina Project - interior design &amp; decorator/cover.webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Irina Markovskaia website cover" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="irina-gallery" aria-haspopup="dialog">Irina Markovskaia</button></h3>
                         <p class="project-service">Interior Designer &amp; Decorator</p>
@@ -60,7 +58,7 @@
                 </article>
 
                 <article class="project-card" data-preview="assets/nabil-hover.webm">
-                    <img class="project-cover" src="Nabil project - architecture &amp; interior design/cover.webp" alt="Nabil Issa architecture website cover" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="Nabil project - architecture &amp; interior design/cover.webp" srcset="assets/nabil-cover-1200.webp 1200w, Nabil project - architecture &amp; interior design/cover.webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Nabil Issa architecture website cover" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="nabil-gallery" aria-haspopup="dialog">Nabil Issa</button></h3>
                         <p class="project-service">Architecture &amp; Interior Design</p>
@@ -68,7 +66,7 @@
                 </article>
 
                 <article class="project-card" data-preview="assets/aebele-hover.webm">
-                    <img class="project-cover" src="aebele project - luxury design studio/aebeleinteriors.com_ (1).webp" alt="Æbele Interiors homepage with gold lettering and an interior photograph" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="aebele project - luxury design studio/aebeleinteriors.com_ (1).webp" srcset="assets/aebele-cover-1200.webp 1200w, aebele project - luxury design studio/aebeleinteriors.com_ (1).webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Æbele Interiors homepage with gold lettering and an interior photograph" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="aebele-gallery" aria-haspopup="dialog">Æbele Interiors</button></h3>
                         <p class="project-service">Luxury Design Studio</p>
@@ -76,7 +74,7 @@
                 </article>
 
                 <article class="project-card" data-preview="assets/coeval-hover.webm">
-                    <img class="project-cover" src="coeval project - design studio/coevalstudio.com_ (1).webp" alt="Coeval Studio homepage with a restaurant interior" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="coeval project - design studio/coevalstudio.com_ (1).webp" srcset="assets/coeval-cover-1200.webp 1200w, coeval project - design studio/coevalstudio.com_ (1).webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Coeval Studio homepage with a restaurant interior" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="coeval-gallery" aria-haspopup="dialog">Coeval Studio</button></h3>
                         <p class="project-service">Design Studio</p>
@@ -84,7 +82,7 @@
                 </article>
 
                 <article class="project-card" data-preview="assets/moralia-hover.webm">
-                    <img class="project-cover" src="moralia project - design studio &amp; manufacturer/cover.webp" alt="Moralia website cover" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="moralia project - design studio &amp; manufacturer/cover.webp" srcset="assets/moralia-cover-1200.webp 1200w, moralia project - design studio &amp; manufacturer/cover.webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Moralia website cover" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="moralia-gallery" aria-haspopup="dialog">Moralia</button></h3>
                         <p class="project-service">Design Studio &amp; Manufacturer</p>
@@ -92,7 +90,7 @@
                 </article>
 
                 <article class="project-card" data-preview="assets/renoria-hover.webm">
-                    <img class="project-cover" src="renoria project - interior design agency/Cover.webp" alt="Renoria website cover" width="2620" height="1620" loading="lazy" decoding="async">
+                    <img class="project-cover" src="renoria project - interior design agency/Cover.webp" srcset="assets/renoria-cover-1200.webp 1200w, renoria project - interior design agency/Cover.webp 2620w" sizes="(max-width: 767px) calc(100vw - 30px), calc(50vw - clamp(16px, 3vw, 30px) - 12px)" alt="Renoria website cover" width="2620" height="1620" loading="lazy" decoding="async">
                     <div class="project-caption">
                         <h3><button class="project-trigger" type="button" data-project="renoria-gallery" aria-haspopup="dialog">Renoria</button></h3>
                         <p class="project-service">Interior Design Agency</p>
@@ -133,7 +131,7 @@
         </div>
     </dialog>
 
-    <template id="irina-gallery" data-url="https://markovskaia.ru/en/" data-title="Irina Markovskaia" data-goal="Create an elegant website that reflects her unusual combinations of textures, shapes, and materials, while showing how she balances individuality with comfort and function to attract clients who value her distinctive style.">
+    <template id="irina-gallery" data-url="https://markovskaia.ru/en/" data-goal="Create an elegant website that reflects her unusual combinations of textures, shapes, and materials, while showing how she balances individuality with comfort and function to attract clients who value her distinctive style.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="792" aria-label="Irina Markovskaia website walkthrough" src="Irina Project - interior design &amp; decorator/new irina first vid and hover.mp4"></video>
             <img width="2620" height="1648" loading="lazy" decoding="async" alt="Irina Markovskaia About page" src="Irina Project - interior design &amp; decorator/markovskaia.ru_en_about_ (1).webp">
@@ -144,7 +142,7 @@
         </div>
     </template>
 
-    <template id="nabil-gallery" data-url="https://nabilissa.com/" data-title="Nabil Issa" data-goal="Create an immersive website that shows how his spaces shape the way people feel, establishes his authority across architecture, interiors, and objects, and attracts clients who connect with his distinct vision.">
+    <template id="nabil-gallery" data-url="https://nabilissa.com/" data-goal="Create an immersive website that shows how his spaces shape the way people feel, establishes his authority across architecture, interiors, and objects, and attracts clients who connect with his distinct vision.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="792" aria-label="Nabil Issa website walkthrough" src="Nabil project - architecture &amp; interior design/new issa project 1 and hover.mp4"></video>
             <img width="2620" height="1648" loading="lazy" decoding="async" alt="Nabil Issa homepage" src="Nabil project - architecture &amp; interior design/nabilissa.com_.webp">
@@ -157,7 +155,7 @@
         </div>
     </template>
 
-    <template id="aebele-gallery" data-url="https://aebeleinteriors.com/" data-title="Æbele Interiors" data-goal="Showcase their bespoke interiors with the same timeless luxury found in their work, building credibility with an international audience and appealing to clients seeking a personal design experience.">
+    <template id="aebele-gallery" data-url="https://aebeleinteriors.com/" data-goal="Showcase their bespoke interiors with the same timeless luxury found in their work, building credibility with an international audience and appealing to clients seeking a personal design experience.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="786" aria-label="Æbele Interiors homepage walkthrough" src="aebele project - luxury design studio/aebele project 1.mp4"></video>
             <img width="2620" height="1620" loading="lazy" decoding="async" alt="Æbele Interiors homepage introduction" src="aebele project - luxury design studio/aebeleinteriors.com_.webp">
@@ -170,7 +168,7 @@
         </div>
     </template>
 
-    <template id="coeval-gallery" data-url="https://coevalstudio.com/" data-title="Coeval Studio" data-goal="Show the transformative power of their simple, concept-led approach, making their work memorable and positioning them as a clear choice for clients seeking distinctive spaces and brands.">
+    <template id="coeval-gallery" data-url="https://coevalstudio.com/" data-goal="Show the transformative power of their simple, concept-led approach, making their work memorable and positioning them as a clear choice for clients seeking distinctive spaces and brands.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="788" aria-label="Coeval Studio website walkthrough" src="coeval project - design studio/coeval 1 (online-video-cutter.com).mp4"></video>
             <img width="2620" height="1620" loading="lazy" decoding="async" alt="Coeval Studio What We Create section" src="coeval project - design studio/coevalstudio.com_.webp">
@@ -180,7 +178,7 @@
         </div>
     </template>
 
-    <template id="moralia-gallery" data-url="https://moralia.ca/" data-title="Moralia" data-goal="Present their blend of emotion, function, and innovative design through a refined website that builds trust in their craftsmanship and helps the right clients discover their collections.">
+    <template id="moralia-gallery" data-url="https://moralia.ca/" data-goal="Present their blend of emotion, function, and innovative design through a refined website that builds trust in their craftsmanship and helps the right clients discover their collections.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="792" aria-label="Moralia homepage walkthrough" src="moralia project - design studio &amp; manufacturer/first vid.mp4"></video>
             <img width="2620" height="1620" loading="lazy" decoding="async" alt="Moralia product categories page" src="moralia project - design studio &amp; manufacturer/moralia.ca_categories.webp">
@@ -191,7 +189,7 @@
         </div>
     </template>
 
-    <template id="renoria-gallery" data-url="https://sumray-grabui.framer.website/" data-title="Renoria" data-goal="Create a warm, confident website that shows how their interiors tell stories and shape everyday life, while guiding prospective clients from the portfolio to a consultation.">
+    <template id="renoria-gallery" data-url="https://sumray-grabui.framer.website/" data-goal="Create a warm, confident website that shows how their interiors tell stories and shape everyday life, while guiding prospective clients from the portfolio to a consultation.">
         <div class="gallery-row">
             <video muted playsinline loop preload="none" width="1280" height="800" aria-label="Renoria homepage walkthrough" src="renoria project - interior design agency/first vid.mp4"></video>
             <img width="2880" height="1800" loading="lazy" decoding="async" alt="Renoria homepage screenshot" src="renoria project - interior design agency/sumray-grabui.framer.website_ (1).webp">

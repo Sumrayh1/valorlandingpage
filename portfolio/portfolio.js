@@ -91,6 +91,7 @@ document.querySelector("main").before(scrollMasthead);
 let previousScrollTop = scrollingPage.scrollTop;
 
 function showScrollMasthead(visible) {
+    if (scrollMasthead.inert === !visible) return;
     scrollMasthead.classList.toggle("is-visible", visible);
     scrollMasthead.inert = !visible;
 }
@@ -373,11 +374,11 @@ grid.addEventListener("click", event => {
     opener = trigger;
     currentProject = template;
     pageScroll.stop();
-    projectTitle.textContent = template.dataset.title;
+    projectTitle.textContent = trigger.textContent;
     visitProject.href = template.dataset.url;
     projectService.textContent = card.querySelector(".project-service").textContent;
     setGoalExpanded(false);
-    dialog.querySelector("#project-goal").textContent = template.dataset.goal || "Project details coming soon. This space will describe the goals, design approach, and decisions behind the finished website.";
+    dialog.querySelector("#project-goal").textContent = template.dataset.goal;
     showScrollMasthead(false);
     document.documentElement.classList.add("dialog-open");
     dialog.showModal();
