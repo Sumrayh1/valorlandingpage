@@ -15,6 +15,9 @@ const projectNotes = panel.querySelector(".project-notes");
 const projectActions = panel.querySelector(".project-actions");
 const visitProject = panel.querySelector(".visit-project");
 const closeButton = panel.querySelector(".close-project");
+const goalToggle = panel.querySelector(".goal-toggle");
+const goalDescription = panel.querySelector("#project-description");
+let goalAnimation;
 
 function easeScroll(read, write, constrain = value => value) {
     let frame = 0;
@@ -220,7 +223,10 @@ function mountGallery(template, cover) {
         const lead = cover.cloneNode();
         lead.className = "project-lead";
         lead.loading = "eager";
-        gallery.replaceChildren(lead, projectService, row);
+        const meta = document.createElement("div");
+        meta.className = "project-gallery-meta";
+        meta.append(projectService, visitProject);
+        gallery.replaceChildren(lead, meta, row);
     } else {
         const before = row.cloneNode(true);
         const after = row.cloneNode(true);
@@ -309,7 +315,7 @@ function placeOverlayControls() {
     // ponytail: move the same controls so their reading and tab order match the layout.
     if (phoneLayout.matches) {
         panel.prepend(closeButton);
-        mobileIntro.append(projectNotes, visitProject);
+        mobileIntro.append(projectNotes);
         gallery.tabIndex = -1;
     } else {
         panelHeader.append(closeButton);
@@ -320,6 +326,32 @@ function placeOverlayControls() {
     }
 }
 
+function setGoalExpanded(expanded, animate = false) {
+    const start = animate ? goalDescription.getBoundingClientRect().height : 0;
+    goalAnimation?.cancel();
+    goalAnimation = undefined;
+    goalDescription.classList.remove("is-resizing");
+    goalToggle.setAttribute("aria-expanded", String(expanded));
+    goalToggle.textContent = expanded ? "Read Less" : "Read More";
+    if (!animate) return;
+
+    // ponytail: measure the two natural text heights so wrapping can vary by phone.
+    const end = goalDescription.getBoundingClientRect().height;
+    if (start === end) return;
+    goalDescription.classList.add("is-resizing");
+    const animation = goalDescription.animate({ height: [start + "px", end + "px"] }, {
+        duration: 360,
+        easing: "cubic-bezier(.25, .7, .3, 1)",
+    });
+    goalAnimation = animation;
+    animation.onfinish = () => {
+        if (goalAnimation !== animation) return;
+        goalDescription.classList.remove("is-resizing");
+        goalAnimation = undefined;
+    };
+}
+
+goalToggle.addEventListener("click", () => setGoalExpanded(goalToggle.getAttribute("aria-expanded") === "false", true));
 placeOverlayControls();
 phoneLayout.addEventListener("change", () => {
     stopHoverPreview();
@@ -344,6 +376,7 @@ grid.addEventListener("click", event => {
     projectTitle.textContent = template.dataset.title;
     visitProject.href = template.dataset.url;
     projectService.textContent = card.querySelector(".project-service").textContent;
+    setGoalExpanded(false);
     dialog.querySelector("#project-goal").textContent = template.dataset.goal || "Project details coming soon. This space will describe the goals, design approach, and decisions behind the finished website.";
     showScrollMasthead(false);
     document.documentElement.classList.add("dialog-open");
