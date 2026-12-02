@@ -185,6 +185,7 @@ button { font: inherit; color: inherit; }
     color: #4a4a4a;
     animation: arrive 750ms 150ms var(--entrance-ease) both;
 }
+.hero-content > .cta { display: none; }
 
 .work {
     position: relative;
@@ -416,10 +417,12 @@ button { font: inherit; color: inherit; }
         padding: 10px 15px;
         grid-template-columns: minmax(0, 1fr) auto;
     }
-    .location { display: none; }
+    .hero .masthead > .cta, .scroll-masthead .location { display: none; }
+    .hero .location { justify-self: end; text-align: right; }
     .scroll-masthead { width: auto; }
     .hero-backdrop img { object-position: center top; }
     .hero-content { width: 100%; gap: 17px; padding-inline: 15px; }
+    .hero-content > .cta { display: inline-flex; justify-self: center; }
     .hero h1 {
         gap: 5px;
         font-size: clamp(44px, 15.385vw, 82px);
