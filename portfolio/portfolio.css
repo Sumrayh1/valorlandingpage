@@ -422,7 +422,11 @@ button { font: inherit; color: inherit; }
     .scroll-masthead { width: auto; }
     .hero-backdrop img { object-position: center top; }
     .hero-content { width: 100%; gap: 17px; padding-inline: 15px; }
-    .hero-content > .cta { display: inline-flex; justify-self: center; }
+    .hero-content > .cta {
+        display: inline-flex;
+        justify-self: center;
+        animation: arrive 750ms 225ms var(--entrance-ease) backwards;
+    }
     .hero h1 {
         gap: 5px;
         font-size: clamp(44px, 15.385vw, 82px);
