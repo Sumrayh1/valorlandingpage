@@ -224,16 +224,39 @@ function wrapGalleryMedia(media) {
     return frame;
 }
 
-function warmProjectImages(card) {
-    const template = document.getElementById(card.querySelector(".project-trigger").dataset.project);
-    const cover = card.querySelector(".project-cover");
-    const firstStill = template.content.querySelector("img");
-    // ponytail: warm the first two stills as the card appears, with native image caching.
-    for (const source of [cover.dataset.overlaySrc, firstStill.getAttribute("src")]) {
+const stillsToWarm = [];
+let warmingStills = 0;
+
+function warmGalleryStills() {
+    // ponytail: native image caching, with two low-priority downloads at a time.
+    while (!dialog.open && warmingStills < 2 && stillsToWarm.length) {
         const image = new Image();
         image.fetchPriority = "low";
-        image.src = source;
+        warmingStills++;
+        image.onload = image.onerror = () => {
+            warmingStills--;
+            warmGalleryStills();
+        };
+        image.src = stillsToWarm.shift();
     }
+}
+
+window.addEventListener("load", () => {
+    const projects = [...grid.querySelectorAll(".project-card")].map(card => {
+        const template = document.getElementById(card.querySelector(".project-trigger").dataset.project);
+        const cover = card.querySelector(".project-cover");
+        return [cover.dataset.overlaySrc, ...[...template.content.querySelectorAll("img")].map(image => image.getAttribute("src"))];
+    });
+    const openingStills = projects.flatMap(sources => sources.slice(0, 2));
+    const remainingStills = projects.flatMap(sources => sources.slice(2));
+    stillsToWarm.push(...new Set([...openingStills, ...remainingStills]));
+    warmGalleryStills();
+}, { once: true });
+
+function preloadGalleryVideo(video) {
+    if (!video || video.preload === "auto") return;
+    video.preload = "auto";
+    if (video.paused && video.readyState === 0) video.load();
 }
 
 function mountGallery(template, cover) {
@@ -291,24 +314,51 @@ function mountGallery(template, cover) {
         });
     }
 
-    const videos = gallery.querySelectorAll("video");
+    const videos = [...gallery.querySelectorAll("video")];
+    const preloadQueue = [...row.querySelectorAll("video")];
+    const settledVideoSources = new Set();
+
+    function advanceVideoQueue(video) {
+        const source = video.getAttribute("src");
+        if (settledVideoSources.has(source)) return;
+        settledVideoSources.add(source);
+        // ponytail: use the middle row so desktop carousel copies share the same queue.
+        while (preloadQueue.length && settledVideoSources.has(preloadQueue[0].getAttribute("src"))) {
+            preloadQueue.shift();
+        }
+        preloadGalleryVideo(preloadQueue[0]);
+    }
+
+    const visibleVideos = new Map();
+    let activeVideo;
     const playback = new IntersectionObserver(entries => {
         if (signal.aborted) return;
         for (const { target, intersectionRatio } of entries) {
-            const clip = target.parentElement;
             if (intersectionRatio >= 0.25) {
-                if (!target.paused) continue;
-                if (target.readyState < 3) {
-                    clip.classList.remove("is-ready");
-                    clip.classList.add("is-loading");
-                }
-                target.play().catch(() => clip.classList.remove("is-loading"));
+                visibleVideos.set(target, intersectionRatio);
             } else {
-                clip.classList.remove("is-loading");
-                target.pause();
+                visibleVideos.delete(target);
             }
         }
-    }, { root, threshold: 0.25 });
+        // Keep the current clip on ties so neighboring slides cannot interrupt it.
+        let next = visibleVideos.has(activeVideo) ? activeVideo : undefined;
+        for (const [video, ratio] of visibleVideos) {
+            if (ratio > (visibleVideos.get(next) ?? 0)) next = video;
+        }
+        if (next === activeVideo) return;
+        if (activeVideo) {
+            activeVideo.parentElement.classList.remove("is-loading");
+            activeVideo.pause();
+        }
+        activeVideo = next;
+        if (!next) return;
+        const clip = next.parentElement;
+        if (next.readyState < 3) {
+            clip.classList.remove("is-ready");
+            clip.classList.add("is-loading");
+        }
+        next.play().catch(() => clip.classList.remove("is-loading"));
+    }, { root, threshold: [0, 0.25, 0.5, 0.75, 1] });
     for (const video of videos) {
         const clip = video.parentElement;
         video.muted = true;
@@ -318,14 +368,24 @@ function mountGallery(template, cover) {
             clip.classList.add("is-loading");
         }, { signal });
         video.addEventListener("playing", () => clip.classList.replace("is-loading", "is-ready"), { signal });
-        for (const event of ["pause", "error"]) {
-            video.addEventListener(event, () => clip.classList.remove("is-loading"), { signal });
+        video.addEventListener("pause", () => clip.classList.remove("is-loading"), { signal });
+        video.addEventListener("error", () => {
+            clip.classList.remove("is-loading");
+            advanceVideoQueue(video);
+        }, { signal });
+        function checkVideoBuffer() {
+            const { buffered, duration } = video;
+            if (Number.isFinite(duration) && buffered.length === 1
+                && buffered.start(0) <= 0.1 && buffered.end(0) >= duration - 0.1) {
+                advanceVideoQueue(video);
+            }
+        }
+        for (const event of ["progress", "loadeddata", "suspend"]) {
+            video.addEventListener(event, checkVideoBuffer, { signal });
         }
         playback.observe(video);
     }
-    const openingVideo = row.querySelector("video");
-    openingVideo.preload = "auto";
-    openingVideo.load();
+    preloadGalleryVideo(preloadQueue[0]);
 
     return () => {
         lifetime.abort();
@@ -494,13 +554,13 @@ dialog.addEventListener("close", () => {
     document.documentElement.classList.remove("dialog-open");
     opener?.focus({ preventScroll: true });
     opener = undefined;
+    warmGalleryStills();
 });
 
 const reveals = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         target.classList.replace("reveal-pending", "reveal-visible");
-        if (target.dataset.preview) warmProjectImages(target);
         reveals.unobserve(target);
     }
 }, { threshold: 0.08 });
