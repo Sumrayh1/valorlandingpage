@@ -197,7 +197,7 @@ button { font: inherit; color: inherit; }
 .work-intro { margin: 0 auto 50px; text-align: center; }
 .work-intro :is(.work-label, h2) { --entrance-rise: 8px; }
 .work-intro.reveal-pending :is(.work-label, h2) { opacity: 0; transform: translateY(var(--entrance-rise)); }
-.work-intro.reveal-visible :is(.work-label, h2) { animation: arrive 650ms var(--entrance-ease) backwards; }
+.work-intro.reveal-visible > :where(.work-label, h2) { animation: arrive 650ms var(--entrance-ease) backwards; }
 .work-intro.reveal-visible h2 { animation-delay: 60ms; }
 .work-label {
     margin-bottom: 10px;
