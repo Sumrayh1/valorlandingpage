@@ -336,7 +336,11 @@ button { font: inherit; color: inherit; }
     transition: border-color 180ms ease;
 }
 .text-action:is(:hover, :focus-visible) { border-color: #ededed; }
-.close-project { color: #ededed; }
+.close-project {
+    --close-border: #343434;
+    color: #ededed;
+    border-color: var(--close-border);
+}
 .visit-project { padding: 5px 0 4px; color: inherit; }
 .icon-close { width: 31px; height: 30px; }
 .icon-close::before, .icon-close::after { content: ""; position: absolute; width: 19px; height: 1px; background: currentColor; }
@@ -368,12 +372,33 @@ button { font: inherit; color: inherit; }
     gap: 20px;
     padding-inline-end: 20px;
 }
-.gallery-row > :is(img, video) {
+.gallery-row > img, .gallery-clip > video {
     display: block;
     width: 100%;
     height: auto;
     object-fit: contain;
     pointer-events: none;
+}
+.gallery-clip { position: relative; min-width: 0; }
+.gallery-clip::after {
+    content: "";
+    position: absolute;
+    inset: auto auto 12px 12px;
+    width: clamp(36px, 10%, 64px);
+    height: 2px;
+    background: #d9bf95;
+    box-shadow: 0 0 0 1px rgb(20 20 20 / .35);
+    opacity: 0;
+    transform-origin: left;
+    pointer-events: none;
+}
+.gallery-clip.is-loading::after {
+    animation: draw-loading-rule 1350ms var(--entrance-ease) 200ms 4;
+}
+@keyframes draw-loading-rule {
+    0% { opacity: 0; transform: scaleX(.15); }
+    25%, 70% { opacity: 1; }
+    100% { opacity: 0; transform: scaleX(1); }
 }
 
 .project-mobile-intro, .goal-toggle { display: none; }
@@ -471,10 +496,10 @@ button { font: inherit; color: inherit; }
         min-height: 36px;
         margin-top: var(--close-offset);
         padding: 0 3px 0 6px;
-        border: 1px solid #454545;
+        border: 1px solid var(--close-border);
         outline-width: 1px;
         outline-offset: -1px;
-        outline-color: #a0a0a0;
+        outline-color: #686868;
         background: var(--panel);
         font-size: 15px;
         text-transform: none;
@@ -543,7 +568,6 @@ button { font: inherit; color: inherit; }
         gap: 16px;
         padding: 0;
     }
-    .gallery-row > video[controls] { pointer-events: auto; }
     .project-panel-footer {
         position: sticky;
         bottom: 0;

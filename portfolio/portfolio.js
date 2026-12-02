@@ -218,6 +218,12 @@ function mountHorizontalGallery(rows) {
 
 function mountGallery(template, cover) {
     const row = template.content.firstElementChild.cloneNode(true);
+    for (const video of row.querySelectorAll("video")) {
+        const clip = document.createElement("div");
+        clip.className = "gallery-clip";
+        video.replaceWith(clip);
+        clip.append(video);
+    }
     const lead = cover.cloneNode();
     const mobile = phoneLayout.matches;
     let stopHorizontalScroll;
@@ -244,17 +250,24 @@ function mountGallery(template, cover) {
     let active = true;
     const playback = new IntersectionObserver(entries => {
         for (const { target, intersectionRatio } of entries) {
+            const clip = target.parentElement;
             if (active && intersectionRatio >= 0.25) {
-                target.play().catch(error => {
-                    if (active && mobile && error.name === "NotAllowedError") target.controls = true;
-                });
+                if (!target.paused) continue;
+                clip.classList.add("is-loading");
+                target.play().catch(() => clip.classList.remove("is-loading"));
             } else {
+                clip.classList.remove("is-loading");
                 target.pause();
             }
         }
     }, { root: mobile ? dialog : gallery, threshold: 0.25 });
     for (const video of videos) {
+        const clip = video.parentElement;
         video.muted = true;
+        video.addEventListener("waiting", () => clip.classList.toggle("is-loading", !video.paused));
+        for (const event of ["playing", "pause", "error"]) {
+            video.addEventListener(event, () => clip.classList.remove("is-loading"));
+        }
         playback.observe(video);
     }
 
