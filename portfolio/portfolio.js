@@ -221,9 +221,14 @@ function mountGallery(template, cover) {
     let stopHorizontalScroll;
     if (phoneLayout.matches) {
         // ponytail: one copy of the media and native vertical scrolling on phones.
-        const lead = cover.cloneNode();
+        const mobileLead = row.querySelector("[data-mobile-lead]");
+        const lead = mobileLead ?? cover.cloneNode();
+        if (mobileLead) {
+            mobileLead.replaceWith(cover.cloneNode());
+        } else {
+            lead.loading = "eager";
+        }
         lead.className = "project-lead";
-        lead.loading = "eager";
         const meta = document.createElement("div");
         meta.className = "project-gallery-meta";
         meta.append(projectService, visitProject);

@@ -503,7 +503,7 @@ button { font: inherit; color: inherit; }
         cursor: auto;
         user-select: auto;
     }
-    .project-lead { width: 100%; height: auto; }
+    .project-lead { display: block; width: 100%; height: auto; }
     .project-gallery-meta {
         display: flex;
         align-items: center;
