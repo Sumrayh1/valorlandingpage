@@ -432,12 +432,11 @@ const reveals = new IntersectionObserver(entries => {
     }
 }, { threshold: 0.08 });
 
-grid.querySelectorAll(".project-card").forEach((card, index) => {
-    card.style.setProperty("--stagger", `${(index % 2) * 80}ms`);
-    card.classList.add("reveal-pending");
-    reveals.observe(card);
-    if (card.dataset.preview) {
-        card.addEventListener("pointerenter", queueHoverPreview);
-        card.addEventListener("pointerleave", stopHoverPreview);
+for (const target of document.querySelectorAll(".work-intro, .project-card")) {
+    target.classList.add("reveal-pending");
+    reveals.observe(target);
+    if (target.dataset.preview) {
+        target.addEventListener("pointerenter", queueHoverPreview);
+        target.addEventListener("pointerleave", stopHoverPreview);
     }
-});
+}
