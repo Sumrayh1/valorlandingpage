@@ -216,15 +216,103 @@ function mountHorizontalGallery(rows) {
     };
 }
 
+function wrapGalleryMedia(media) {
+    const frame = document.createElement("div");
+    frame.className = "gallery-media";
+    frame.style.aspectRatio = `${media.getAttribute("width")} / ${media.getAttribute("height")}`;
+    frame.append(media);
+    return frame;
+}
+
+function watchGalleryImages(root, signal) {
+    const sources = new Map();
+    for (const image of gallery.querySelectorAll("img[data-src]")) {
+        const source = image.dataset.src;
+        if (!sources.has(source)) sources.set(source, []);
+        sources.get(source).push(image);
+    }
+    const blobUrls = new Set();
+
+    function load(source, images) {
+        const frames = images.map(image => image.parentElement);
+        for (const frame of frames) frame.classList.add("is-loading");
+
+        function show(url) {
+            for (const image of images) {
+                const frame = image.parentElement;
+                image.addEventListener("load", () => {
+                    frame.style.setProperty("--media-progress", 1);
+                    frame.classList.remove("is-loading");
+                }, { once: true, signal });
+                image.addEventListener("error", () => frame.classList.remove("is-loading"), { once: true, signal });
+                image.src = url;
+            }
+        }
+
+        // ponytail: use the browser's byte counts for one download across the carousel copies.
+        if (location.protocol === "file:") {
+            show(source);
+            return;
+        }
+        const request = new XMLHttpRequest();
+        const abort = () => request.abort();
+        signal.addEventListener("abort", abort, { once: true });
+        request.open("GET", source);
+        request.responseType = "blob";
+        request.onprogress = ({ lengthComputable, loaded, total }) => {
+            if (!lengthComputable || !total) return;
+            for (const frame of frames) frame.style.setProperty("--media-progress", Math.min(1, loaded / total));
+        };
+        request.onload = () => {
+            if (request.status !== 200 || !request.response?.size) {
+                for (const frame of frames) frame.classList.remove("is-loading");
+                return;
+            }
+            const url = URL.createObjectURL(request.response);
+            blobUrls.add(url);
+            show(url);
+        };
+        request.onerror = () => show(source);
+        request.onloadend = () => signal.removeEventListener("abort", abort);
+        request.send();
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        if (signal.aborted) return;
+        for (const { target, isIntersecting } of entries) {
+            const source = target.dataset.src;
+            if (!isIntersecting || !sources.has(source)) continue;
+            const images = sources.get(source);
+            sources.delete(source);
+            for (const image of images) observer.unobserve(image);
+            load(source, images);
+        }
+    }, { root, rootMargin: "120px" });
+    for (const images of sources.values()) {
+        for (const image of images) observer.observe(image);
+    }
+    signal.addEventListener("abort", () => {
+        observer.disconnect();
+        for (const url of blobUrls) URL.revokeObjectURL(url);
+    }, { once: true });
+}
+
 function mountGallery(template, cover) {
     const row = template.content.firstElementChild.cloneNode(true);
-    for (const video of row.querySelectorAll("video")) {
-        const clip = document.createElement("div");
-        clip.className = "gallery-clip";
-        video.replaceWith(clip);
-        clip.append(video);
-    }
-    const lead = cover.cloneNode();
+    row.replaceChildren(...[...row.children].map(media => {
+        if (media.tagName === "IMG") {
+            media.dataset.src = media.getAttribute("src");
+            media.removeAttribute("src");
+        }
+        return wrapGalleryMedia(media);
+    }));
+    const lead = document.createElement("img");
+    lead.dataset.src = cover.dataset.overlaySrc;
+    lead.alt = cover.alt;
+    lead.width = Number(cover.getAttribute("width")) / 2;
+    lead.height = Number(cover.getAttribute("height")) / 2;
+    lead.decoding = "async";
+    const leadFrame = wrapGalleryMedia(lead);
     const mobile = phoneLayout.matches;
     let stopHorizontalScroll;
     if (mobile) {
@@ -234,9 +322,9 @@ function mountGallery(template, cover) {
         const meta = document.createElement("div");
         meta.className = "project-gallery-meta";
         meta.append(projectService, visitProject);
-        gallery.replaceChildren(lead, meta, row);
+        gallery.replaceChildren(leadFrame, meta, row);
     } else {
-        row.prepend(lead);
+        row.prepend(leadFrame);
         const before = row.cloneNode(true);
         const after = row.cloneNode(true);
         before.setAttribute("aria-hidden", "true");
@@ -246,12 +334,17 @@ function mountGallery(template, cover) {
         stopHorizontalScroll = mountHorizontalGallery(rows);
     }
 
+    const root = mobile ? dialog : gallery;
+    const lifetime = new AbortController();
+    const { signal } = lifetime;
+    watchGalleryImages(root, signal);
+
     const videos = gallery.querySelectorAll("video");
-    let active = true;
     const playback = new IntersectionObserver(entries => {
+        if (signal.aborted) return;
         for (const { target, intersectionRatio } of entries) {
             const clip = target.parentElement;
-            if (active && intersectionRatio >= 0.25) {
+            if (intersectionRatio >= 0.25) {
                 if (!target.paused) continue;
                 clip.classList.add("is-loading");
                 target.play().catch(() => clip.classList.remove("is-loading"));
@@ -260,19 +353,30 @@ function mountGallery(template, cover) {
                 target.pause();
             }
         }
-    }, { root: mobile ? dialog : gallery, threshold: 0.25 });
+    }, { root, threshold: 0.25 });
     for (const video of videos) {
         const clip = video.parentElement;
         video.muted = true;
-        video.addEventListener("waiting", () => clip.classList.toggle("is-loading", !video.paused));
+        function updateProgress() {
+            const { buffered, duration } = video;
+            if (!Number.isFinite(duration) || duration <= 0) return;
+            let loaded = 0;
+            for (let range = 0; range < buffered.length; range++) {
+                loaded += buffered.end(range) - buffered.start(range);
+            }
+            clip.style.setProperty("--media-progress", Math.min(1, loaded / duration));
+        }
+        video.addEventListener("progress", updateProgress, { signal });
+        video.addEventListener("loadedmetadata", updateProgress, { signal });
+        video.addEventListener("waiting", () => clip.classList.toggle("is-loading", !video.paused), { signal });
         for (const event of ["playing", "pause", "error"]) {
-            video.addEventListener(event, () => clip.classList.remove("is-loading"));
+            video.addEventListener(event, () => clip.classList.remove("is-loading"), { signal });
         }
         playback.observe(video);
     }
 
     return () => {
-        active = false;
+        lifetime.abort();
         stopHorizontalScroll?.();
         playback.disconnect();
         for (const video of videos) video.pause();
