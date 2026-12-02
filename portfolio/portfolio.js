@@ -218,22 +218,19 @@ function mountHorizontalGallery(rows) {
 
 function mountGallery(template, cover) {
     const row = template.content.firstElementChild.cloneNode(true);
+    const lead = cover.cloneNode();
+    const mobile = phoneLayout.matches;
     let stopHorizontalScroll;
-    if (phoneLayout.matches) {
+    if (mobile) {
         // ponytail: one copy of the media and native vertical scrolling on phones.
-        const mobileLead = row.querySelector("[data-mobile-lead]");
-        const lead = mobileLead ?? cover.cloneNode();
-        if (mobileLead) {
-            mobileLead.replaceWith(cover.cloneNode());
-        } else {
-            lead.loading = "eager";
-        }
         lead.className = "project-lead";
+        lead.loading = "eager";
         const meta = document.createElement("div");
         meta.className = "project-gallery-meta";
         meta.append(projectService, visitProject);
         gallery.replaceChildren(lead, meta, row);
     } else {
+        row.prepend(lead);
         const before = row.cloneNode(true);
         const after = row.cloneNode(true);
         before.setAttribute("aria-hidden", "true");
@@ -248,12 +245,14 @@ function mountGallery(template, cover) {
     const playback = new IntersectionObserver(entries => {
         for (const { target, intersectionRatio } of entries) {
             if (active && intersectionRatio >= 0.25) {
-                target.play().catch(() => {});
+                target.play().catch(error => {
+                    if (active && mobile && error.name === "NotAllowedError") target.controls = true;
+                });
             } else {
                 target.pause();
             }
         }
-    }, { root: phoneLayout.matches ? dialog : gallery, threshold: 0.25 });
+    }, { root: mobile ? dialog : gallery, threshold: 0.25 });
     for (const video of videos) {
         video.muted = true;
         playback.observe(video);
