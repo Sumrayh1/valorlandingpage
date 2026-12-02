@@ -1,3 +1,13 @@
 # Hostinger deploys a Git checkout; keep repository metadata off the web.
 RewriteEngine On
 RewriteRule (^|/)\.git(?:/|$) - [F,L]
+
+# Serve the portfolio at the homepage and forward old page URLs.
+RewriteCond %{THE_REQUEST} "\s/+(?:index\.html|portfolio(?:/index\.html|/)?)[?\s]"
+RewriteRule ^(?:index\.html|portfolio(?:/index\.html|/)?)$ / [R=302,L]
+RewriteRule ^$ portfolio/index.html [L]
+
+# Resolve the homepage's relative media and styles without duplicating files.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/portfolio/$1 -f
+RewriteRule ^(portfolio\.(?:css|js)|[^/]+/[^/]+\.(?:webp|mp4|webm))$ portfolio/$1 [L]

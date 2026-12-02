@@ -6,7 +6,8 @@ Static HTML website. No build, package installation, database, or application se
 
 ## Files
 
-- `index.html`: landing page, styles, lazy Cal.com embed, and Meta Pixel booking tracking.
+- `portfolio/index.html`: live homepage, served at `/` through `.htaccess`. Old `/portfolio/` links forward to the homepage.
+- `index.html`: previous landing page, including its Cal.com embed and Meta Pixel tracking.
 - `assets/`: local images and fonts.
 - `booked/index.html`: standalone confirmation page; the calendar currently does not redirect here.
 - `check-performance.cjs`: dependency-free local checks.
@@ -19,7 +20,7 @@ Edit the files, then run:
 ```sh
 node check-performance.cjs
 git diff
-git add index.html assets booked check-performance.cjs README.md README.txt .gitignore
+git add portfolio .htaccess
 git commit -m "Describe the website change"
 git push origin main
 ```
@@ -36,6 +37,6 @@ Every push to `main` publishes to the live website. Check changes before pushing
 
 Do not upload credentials, private booking information, or local screenshots. Do not deploy this repository over the parent website's directory.
 
-## Booking tracking
+## Booking tracking on the previous landing page
 
 Desktop and mobile use the same lazy inline Cal.com calendar. `bookingSuccessfulV2` sends the standard `Schedule` event to Meta Pixel `1656922198355882`, with duplicate protection by booking UID. There is no custom redirect. Local checks use a mock pixel; a real booking is required to verify receipt in Meta Events Manager.
